@@ -1,0 +1,98 @@
+﻿@model IEnumerable<Project_Approval_System.Models.ProjectProposal>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a> |
+    <a asp-action="MatchedProjects">View Matched Projects</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Title)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Abstract)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TechnicalStack)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ResearchArea)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Status)
+            </th>
+            <th>Student</th>
+            <th>Supervisor</th>
+            <th>Supervisor Contact</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Title)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Abstract)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.TechnicalStack)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.ResearchArea)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Status)
+                </td>
+                <td>
+                    @if (item.Status == "Matched" && item.Student != null)
+                    {
+                        @item.Student.Name
+                    }
+                    else
+                    {
+                            <span>Hidden</span>
+                    }
+                </td>
+                <td>
+                    @if (item.Status == "Matched" && item.Supervisor != null)
+                    {
+                        @item.Supervisor.Name
+                    }
+                    else
+                    {
+                            <span>Hidden</span>
+                    }
+                </td>
+                <td>
+                    @if (item.Status == "Matched" && item.Supervisor != null)
+                    {
+                        @item.Supervisor.Email
+                    }
+                    else
+                    {
+                            <span>Hidden</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                    <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a> |
+                    @if (item.Status != "Matched")
+                    {
+                        <a asp-action="Match" asp-route-id="@item.Id" class="btn btn-success btn-sm">Match</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

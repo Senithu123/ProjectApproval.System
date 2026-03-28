@@ -1,0 +1,82 @@
+﻿@model IEnumerable<Project_Approval_System.Models.ProjectProposal>
+
+@{
+    ViewData["Title"] = "Matched Projects";
+}
+
+<h1>Matched Projects</h1>
+
+<p>
+    <a asp-action="Index">Back to Review List</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Title)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Abstract)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TechnicalStack)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ResearchArea)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Status)
+            </th>
+            <th>Student</th>
+            <th>Supervisor</th>
+            <th>Supervisor Contact</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Title</td>
+                <td>@item.Abstract</td>
+                <td>@item.TechnicalStack</td>
+                <td>@item.ResearchArea</td>
+                <td>@item.Status</td>
+                <td>
+                    @if (item.Student != null)
+                    {
+                        @item.Student.Name
+                    }
+                    else
+                    {
+                            <span>Hidden</span>
+                    }
+                </td>
+                <td>
+                    @if (item.Supervisor != null)
+                    {
+                        @item.Supervisor.Name
+                    }
+                    else
+                    {
+                            <span>Hidden</span>
+                    }
+                </td>
+                <td>
+                    @if (item.Supervisor != null)
+                    {
+                        @item.Supervisor.Email
+                    }
+                    else
+                    {
+                            <span>Hidden</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
