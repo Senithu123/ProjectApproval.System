@@ -1,33 +1,45 @@
 ﻿@model IEnumerable<Project_Approval_System.Models.ProjectProposal>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Project Review";
 }
 
-<h1>Index</h1>
+<h1>Project Review</h1>
+
+@if (TempData["Error"] != null)
+{
+        <div class="alert alert-danger">
+        @TempData["Error"]
+        </div>
+}
 
 <p>
-    <a asp-action="Create">Create New</a> |
-    <a asp-action="MatchedProjects">View Matched Projects</a>
+    @if (User.IsInRole("Student"))
+    {
+            <a asp-action="Create">Create New</a>
+            <span> | </span>
+            <a asp-action="MatchedProjects">My Matches</a>
+    }
+    else if (User.IsInRole("Supervisor"))
+    {
+            <a asp-action="MatchedProjects">Matched Projects</a>
+    }
+    else if (User.IsInRole("Admin"))
+    {
+            <a asp-action="Create">Create New</a>
+            <span> | </span>
+            <a asp-action="MatchedProjects">View Matched Projects</a>
+    }
 </p>
+
 <table class="table">
     <thead>
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Title)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Abstract)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TechnicalStack)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ResearchArea)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Status)
-            </th>
+            <th>@Html.DisplayNameFor(model => model.Title)</th>
+            <th>@Html.DisplayNameFor(model => model.Abstract)</th>
+            <th>@Html.DisplayNameFor(model => model.TechnicalStack)</th>
+            <th>@Html.DisplayNameFor(model => model.ResearchArea)</th>
+            <th>@Html.DisplayNameFor(model => model.Status)</th>
             <th>Student</th>
             <th>Supervisor</th>
             <th>Supervisor Contact</th>
@@ -37,62 +49,86 @@
     <tbody>
         @foreach (var item in Model)
         {
-            <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Title)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Abstract)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.TechnicalStack)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.ResearchArea)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Status)
-                </td>
-                <td>
-                    @if (item.Status == "Matched" && item.Student != null)
+                <tr>
+                    <td>@Html.DisplayFor(modelItem => item.Title)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Abstract)</td>
+                    <td>@Html.DisplayFor(modelItem => item.TechnicalStack)</td>
+                    <td>@Html.DisplayFor(modelItem => item.ResearchArea)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Status)</td>
+
+                    <td>
+                    @if (User.IsInRole("Admin"))
                     {
-                        @item.Student.Name
+                        @if (item.Student != null)
+                        {
+                            @item.Student.Name
+                        }
+                        else
+                        {
+                                        <span>Hidden</span>
+                        }
+                    }
+                    else if (User.IsInRole("Supervisor"))
+                    {
+                                <span>Hidden</span>
                     }
                     else
                     {
-                            <span>Hidden</span>
+                                <span>Hidden</span>
                     }
-                </td>
-                <td>
+                    </td>
+
+                    <td>
                     @if (item.Status == "Matched" && item.Supervisor != null)
                     {
                         @item.Supervisor.Name
                     }
                     else
                     {
-                            <span>Hidden</span>
+                                <span>Hidden</span>
                     }
-                </td>
-                <td>
+                    </td>
+
+                    <td>
                     @if (item.Status == "Matched" && item.Supervisor != null)
                     {
                         @item.Supervisor.Email
                     }
                     else
                     {
-                            <span>Hidden</span>
+                                <span>Hidden</span>
                     }
-                </td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                    <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a> |
-                    @if (item.Status != "Matched")
+                    </td>
+
+                    <td>
+                    @if (User.IsInRole("Admin") || User.IsInRole("Supervisor"))
                     {
-                        <a asp-action="Match" asp-route-id="@item.Id" class="btn btn-success btn-sm">Match</a>
+                                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                                <span> | </span>
+                                <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                                <span> | </span>
+                                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+
+                        @if (item.Status == "Under Review")
+                        {
+                                        <span> | </span>
+                                        <a asp-action="Match" asp-route-id="@item.Id" class="btn btn-success btn-sm">Match</a>
+                        }
                     }
-                </td>
-            </tr>
+                    else if (User.IsInRole("Student"))
+                    {
+                                <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+
+                        @if (item.Status != "Matched")
+                        {
+                                        <span> | </span>
+                                        <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                                        <span> | </span>
+                                        <a asp-action="Delete" asp-route-id="@item.Id">Withdraw</a>
+                        }
+                    }
+                    </td>
+                </tr>
         }
     </tbody>
 </table>
